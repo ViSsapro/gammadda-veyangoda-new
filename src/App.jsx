@@ -159,13 +159,30 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, [orders, bookings]);
 
-// Scroll-reveal animation observer (repeats smoothly on scroll up & down)
+// Scroll-reveal animation observer (works on load & repeats on scroll)
 useEffect(() => {
   if (view !== "customer") return;
 
   const targets = document.querySelectorAll(
     "section .section-title, .about-grid, .menu-card, .tracker-box, .booking-container"
   );
+  if (!targets.length) return;
+
+  const checkVisible = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    targets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const inView = rect.top < vh * 0.92 && rect.bottom > vh * 0.08;
+      if (inView) {
+        el.classList.add("is-visible");
+      } else {
+        el.classList.remove("is-visible");
+      }
+    });
+  };
+
+  targets.forEach((el) => el.classList.add("reveal-item"));
+  checkVisible();
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -177,23 +194,19 @@ useEffect(() => {
         }
       });
     },
-    { threshold: 0.1, rootMargin: "0px 0px -20px 0px" }
+    { threshold: 0, rootMargin: "0px" }
   );
 
-  targets.forEach((el) => {
-    el.classList.add("reveal-item");
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
-      el.classList.add("is-visible");
-    } else {
-      el.classList.remove("is-visible");
-    }
-    observer.observe(el);
-  });
+  targets.forEach((el) => observer.observe(el));
+  window.addEventListener("scroll", checkVisible, { passive: true });
+  window.addEventListener("resize", checkVisible, { passive: true });
 
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    window.removeEventListener("scroll", checkVisible);
+    window.removeEventListener("resize", checkVisible);
+  };
 }, [view, categoryFilter, menu.length]);
-
   // Persist menu, orders, bookings to localStorage
   useEffect(() => {
     writeJson(STORAGE_KEYS.menu, menu);
