@@ -168,43 +168,25 @@ useEffect(() => {
   );
   if (!targets.length) return;
 
-  const checkVisible = () => {
+  const updateVisibility = () => {
     const vh = window.innerHeight || document.documentElement.clientHeight;
     targets.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      const inView = rect.top < vh * 0.92 && rect.bottom > vh * 0.08;
-      if (inView) {
-        el.classList.add("is-visible");
-      } else {
-        el.classList.remove("is-visible");
-      }
+      // Element එක screen එක ඇතුළේ පේන සීමාව
+      const visible = rect.top < vh * 0.9 && rect.bottom > vh * 0.05;
+      el.classList.toggle("is-visible", visible);
     });
   };
 
   targets.forEach((el) => el.classList.add("reveal-item"));
-  checkVisible();
+  updateVisibility();
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-        } else {
-          entry.target.classList.remove("is-visible");
-        }
-      });
-    },
-    { threshold: 0, rootMargin: "0px" }
-  );
-
-  targets.forEach((el) => observer.observe(el));
-  window.addEventListener("scroll", checkVisible, { passive: true });
-  window.addEventListener("resize", checkVisible, { passive: true });
+  window.addEventListener("scroll", updateVisibility, { passive: true });
+  window.addEventListener("resize", updateVisibility, { passive: true });
 
   return () => {
-    observer.disconnect();
-    window.removeEventListener("scroll", checkVisible);
-    window.removeEventListener("resize", checkVisible);
+    window.removeEventListener("scroll", updateVisibility);
+    window.removeEventListener("resize", updateVisibility);
   };
 }, [view, categoryFilter, menu.length]);
   // Persist menu, orders, bookings to localStorage
