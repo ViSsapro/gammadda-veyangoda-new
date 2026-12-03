@@ -159,39 +159,40 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, [orders, bookings]);
 
-  // Scroll-reveal animation observer
-  useEffect(() => {
-    if (view !== "customer") return;
+// Scroll-reveal animation observer (repeats smoothly on scroll up & down)
+useEffect(() => {
+  if (view !== "customer") return;
 
-    const targets = document.querySelectorAll(
-      "section .section-title, .about-grid, .menu-card, .tracker-box, .booking-container"
-    );
+  const targets = document.querySelectorAll(
+    "section .section-title, .about-grid, .menu-card, .tracker-box, .booking-container"
+  );
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
-    );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+        } else {
+          entry.target.classList.remove("is-visible");
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -20px 0px" }
+  );
 
-    targets.forEach((el) => {
-      el.classList.add("reveal-item");
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.95) {
-        el.classList.add("is-visible");
-        observer.unobserve(el);
-      } else {
-        observer.observe(el);
-      }
-    });
+  targets.forEach((el) => {
+    el.classList.add("reveal-item");
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+      el.classList.add("is-visible");
+    } else {
+      el.classList.remove("is-visible");
+    }
+    observer.observe(el);
+  });
 
-    return () => observer.disconnect();
-  }, [view, categoryFilter, menu.length]);
+  return () => observer.disconnect();
+}, [view, categoryFilter, menu.length]);
 
   // Persist menu, orders, bookings to localStorage
   useEffect(() => {
